@@ -1,3 +1,10 @@
+gxde-session-ui (5.1.10) UNRELEASED; urgency=medium
+
+  * 为 OnlyShowIn 补充 GXDE：显示桌面、Session UI Guardien 自动启动项
+    在 GXDE 桌面（XDG_CURRENT_DESKTOP=GXDE）下同样生效
+
+ -- shenmo <shenmo@spark-app.store>  Mon, 30 Nov 2026 00:30:00 +0800
+
 gxde-session-ui (5.1.9) UNRELEASED; urgency=medium
 
   * dde-osd: 支持在 GXDE 桌面下运行（XDG_CURRENT_DESKTOP=GXDE）

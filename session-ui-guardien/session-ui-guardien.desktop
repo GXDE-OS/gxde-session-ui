@@ -3,5 +3,5 @@ Type=Application
 Name=Session UI Guardien
 Exec=/usr/bin/session-ui-guardien
 NoDisplay=true
-OnlyShowIn=Deepin
+OnlyShowIn=Deepin;GXDE
 X-GNOME-Autostart-Delay=5

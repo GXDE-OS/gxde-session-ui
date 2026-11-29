@@ -7,5 +7,5 @@ Icon=deepin-toggle-desktop
 Terminal=false
 Categories=System;
 Exec=/usr/lib/deepin-daemon/desktop-toggle
-OnlyShowIn=Deepin;
+OnlyShowIn=Deepin;GXDE;
 X-AppStream-Ignore=true
