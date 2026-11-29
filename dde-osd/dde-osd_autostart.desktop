@@ -1,7 +1,7 @@
 [Desktop Entry]
 Name=dde-osd
 Exec=/usr/lib/deepin-daemon/dde-osd
-OnlyShowIn=Deepin
+OnlyShowIn=Deepin;GXDE;
 StartupNotify=false
 Terminal=false
 Type=Application

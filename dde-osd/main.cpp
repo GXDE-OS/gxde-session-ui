@@ -26,7 +26,9 @@
 #include <QTranslator>
 
 #include <DApplication>
+#include <QByteArray>
 #include <QFile>
+#include <QList>
 #include <QDBusConnection>
 #include <QDBusMetaType>
 #include <QMap>
@@ -45,6 +47,28 @@
 DWIDGET_USE_NAMESPACE
 DCORE_USE_NAMESPACE
 
+// dde-osd owns org.freedesktop.Notifications and com.deepin.dde.osd, so it must
+// not be started on desktops it does not belong to. GXDE is derived from the
+// Deepin desktop and shares the same D-Bus services, therefore it is accepted
+// as well.
+// XDG_CURRENT_DESKTOP is a colon separated list of desktop names, e.g.
+// "GXDE" or "Deepin:GNOME".
+static bool isDeepinLikeDesktop()
+{
+    const QList<QByteArray> desktops = qgetenv("XDG_CURRENT_DESKTOP").split(':');
+
+    for (const QByteArray &desktop : desktops) {
+        const QByteArray name = desktop.trimmed();
+        if (name.compare("Deepin", Qt::CaseInsensitive) == 0
+                || name.compare("GXDE", Qt::CaseInsensitive) == 0
+                || name.compare("DDE", Qt::CaseInsensitive) == 0) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
 int main(int argc, char *argv[])
 {
     // Register D-Bus meta types that are not built into QtDBus. Without this,
@@ -53,7 +77,7 @@ int main(int argc, char *argv[])
     // "type QMap<QString,QString> is not registered with QtDBus".
     qDBusRegisterMetaType<QMap<QString, QString>>();
 
-    if (QString(getenv("XDG_CURRENT_DESKTOP")) != QStringLiteral("Deepin")) {
+    if (!isDeepinLikeDesktop()) {
         qDebug() << "I only run the Deepin Desktop!";
         return -1;
     }

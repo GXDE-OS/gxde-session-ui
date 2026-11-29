@@ -1,3 +1,11 @@
+gxde-session-ui (5.1.9) UNRELEASED; urgency=medium
+
+  * dde-osd: 支持在 GXDE 桌面下运行（XDG_CURRENT_DESKTOP=GXDE）
+    修复在 GXDE 下通知服务无法启动、notify-send 报
+    “Process org.freedesktop.Notifications exited with status 255” 的问题
+
+ -- shenmo <shenmo@spark-app.store>  Sun, 29 Nov 2026 23:49:00 +0800
+
 gxde-session-ui (5.1.8) UNRELEASED; urgency=medium
 
   * 修复X11下通知条没有颜色、露出后方背景的问题
