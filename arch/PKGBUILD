@@ -1,7 +1,7 @@
 # Maintainer: CharOfString <root@charofstring.cc>
 pkgname=gxde-session-ui
-pkgver=5.1.8
-pkgrel=1
+pkgver=5.1.10
+pkgrel=2
 pkgdesc='GXDE session UI (greeter, lock screen, shutdown, OSD and dialogs)'
 arch=('x86_64' 'aarch64')
 url="https://github.com/GXDE-OS/gxde-session-ui"
