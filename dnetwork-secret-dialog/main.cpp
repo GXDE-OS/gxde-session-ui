@@ -23,9 +23,14 @@
 #include "qtranslator.h"
 
 #include <QApplication>
+#include <QCursor>
+#include <QGuiApplication>
+#include <QScreen>
+#include <QWindow>
 
 #include <DLog>
 #include <DApplication>
+#include <bernese/window_effects.h>
 #include "sessiontype.h"
 #include <QCommandLineOption>
 #include <QCommandLineParser>
@@ -35,6 +40,52 @@
 
 DCORE_USE_NAMESPACE
 DWIDGET_USE_NAMESPACE
+
+namespace {
+
+QScreen *screenAtCursor()
+{
+    const QPoint cursorPos = QCursor::pos();
+    for (QScreen *screen : QGuiApplication::screens()) {
+        if (screen->geometry().contains(cursorPos))
+            return screen;
+    }
+
+    return QGuiApplication::primaryScreen();
+}
+
+// Wayland 不提供让客户端定位普通顶层窗口的协议。GXDE 合成器（以及 KWin）实现
+// 了 org_kde_plasma_shell，gxde-bernese 封装了它的 set_position 请求；没有该
+// 协议或 X11 会话时仍然由客户端直接 move()。
+void centerDialogOnScreen(QWidget *dialog)
+{
+    if (!dialog)
+        return;
+
+    QScreen *screen = screenAtCursor();
+    if (!screen)
+        return;
+
+    const QRect area = screen->availableGeometry();
+    if (area.isEmpty())
+        return;
+
+    const QPoint position = area.center()
+            - QPoint(dialog->width() / 2, dialog->height() / 2);
+
+    if (!bernese::window_effects::IsWindowPositionSupported()) {
+        dialog->move(position);
+        return;
+    }
+
+    if (!dialog->windowHandle())
+        dialog->winId();
+    if (QWindow *window = dialog->windowHandle()) {
+        bernese::window_effects::SetWindowPosition(window, position);
+    }
+}
+
+} // namespace
 
 // 本程序是一次性的密码输入工具，stdout 是向 secret agent 返回结果的数据通道。
 // dtkwidget 的静态对象在进程退出阶段析构时会破坏堆（glibc 报
@@ -103,6 +154,9 @@ int main(int argc, char *argv[])
 
     NetworkSecretDialog dialog(jsonDoc);
     dialog.show();
+    // DDialog 在 showEvent 中才按最终布局调整尺寸，因此在窗口实际显示并确定
+    // 尺寸后再居中，保证不会按调整前的尺寸偏到一边。
+    centerDialogOnScreen(&dialog);
 
     const int ret = app.exec();
     finish(ret);

@@ -1,6 +1,6 @@
 # Maintainer: CharOfString <root@charofstring.cc>
 pkgname=gxde-session-ui
-pkgver=5.1.11
+pkgver=5.1.12
 pkgrel=1
 pkgdesc='GXDE session UI (greeter, lock screen, shutdown, OSD and dialogs)'
 arch=('x86_64' 'aarch64')
@@ -16,6 +16,7 @@ depends=('gxde-desktop-schemas' 'gxde-deepin-daemon' 'xorg-xrandr' 'xorg-xrdb' '
          'dtk2widget-qt6' 'gxde-dtk6core' 'dframework-dbus-qt6' 'gsettings-qt6' 'kwindowsystem'
          'layer-shell-qt' 'qt6-base' 'qt6-svg' 'qt6-wayland'
          'glib2' 'systemd-libs' 'libx11' 'libxext' 'libxfixes' 'libxcursor' 'libxrandr' 'libxi' 'libxtst'
+         'gxde-bernese'
          'libgcc' 'libstdc++' 'glibc')
 optdepends=('onboard: on-screen keyboard on the lock screen and greeter')
 makedepends=('git' 'cmake' 'ninja' 'qt5-tools' 'qt6-tools' 'dtkwidget2-dev' 'deepin-gettext-tools')

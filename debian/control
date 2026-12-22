@@ -37,6 +37,7 @@ Build-Depends: debhelper (>= 8.0.0), pkg-config,
  qt6-wayland-dev,
  qt6-wayland-private-dev,
  libkf6windowsystem-dev,
+ libgxde-bernese-qt6-dev (>= 1.0.3-gxde6),
 Standards-Version: 3.9.4
 Homepage: http://www.deepin.org/
 

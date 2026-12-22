@@ -1,3 +1,13 @@
+gxde-session-ui (5.1.12-1) UNRELEASED; urgency=medium
+
+  * 修复通过 gxde-dock 网络插件连接 WiFi 时弹出的密码输入框不在屏幕中心的
+    问题：dnetwork-secret-dialog 迁移到 Qt6 + dtk2widget，Wayland 下通过
+    gxde-bernese 的 SetWindowPosition（org_kde_plasma_shell 的 set_position）
+    让合成器把对话框摆到屏幕中心，X11 下仍由客户端移动；窗口显示并确定
+    最终尺寸后再居中
+
+ -- shenmo <shenmo@spark-app.store>  Tue, 22 Dec 2026 19:20:00 +0800
+
 gxde-session-ui (5.1.11-1) UNRELEASED; urgency=medium
 
   * Remove the onboard recommendation so installing the session UI does not
