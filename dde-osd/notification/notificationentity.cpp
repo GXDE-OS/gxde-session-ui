@@ -49,7 +49,7 @@ NotificationEntity::NotificationEntity(const NotificationEntity &notify) :
                        notify.body(), notify.actions(), notify.hints(), notify.ctime(),
                        notify.replacesId(), notify.timeout())
 {
-
+    m_storageId = notify.m_storageId;
 }
 
 QString NotificationEntity::appName() const
@@ -71,6 +71,16 @@ uint NotificationEntity::id() const
 void NotificationEntity::setId(const QString &id)
 {
     m_id = id.toUInt();
+}
+
+QString NotificationEntity::storageId() const
+{
+    return m_storageId;
+}
+
+void NotificationEntity::setStorageId(const QString &id)
+{
+    m_storageId = id;
 }
 
 QString NotificationEntity::appIcon() const
@@ -143,7 +153,6 @@ void NotificationEntity::setTimeout(const QString &timeout)
 {
     m_timeout = timeout;
 }
-
 
 
 

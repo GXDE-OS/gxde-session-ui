@@ -125,9 +125,22 @@ BubbleManager::~BubbleManager()
 
 void BubbleManager::CloseNotification(uint id)
 {
-    bubbleDismissed(id);
+    if (!m_currentNotify.isNull() && m_currentNotify->id() == id) {
+        bubbleDismissed(id);
+        return;
+    }
 
-    return;
+    // A queued notification has no bubble yet. Remove it without touching
+    // whatever is currently displayed.
+    for (auto it = m_entities.begin(); it != m_entities.end(); ++it) {
+        NotificationEntity *entity = *it;
+        if (entity && entity->id() == id) {
+            m_entities.erase(it);
+            entity->deleteLater();
+            Q_EMIT NotificationClosed(id, BubbleManager::Dismissed);
+            return;
+        }
+    }
 }
 
 QStringList BubbleManager::GetCapabilities()
@@ -169,7 +182,14 @@ uint BubbleManager::Notify(const QString &appName, uint replacesId,
     // adaptor is never instantiated: registerAsService() exports this object
     // directly, so Notify() is invoked here instead. Play the effect at the
     // real entry point, honouring the freedesktop "suppress-sound" hint.
-    if (!hints.value("suppress-sound").toBool())
+    const bool showInNotifyCenter = hints.value("x-deepin-ShowInNotifyCenter", true).toBool();
+    bool playSound = !hints.value("suppress-sound").toBool();
+    // Replacing a notification is a content update, not a new notification.
+    // Transfer progress notifications also carry the "cancel" action; they
+    // must stay silent until the transfer result arrives.
+    if (replacesId != 0 || actions.contains(QStringLiteral("cancel")))
+        playSound = false;
+    if (playSound)
         QTimer::singleShot(0, this, &BubbleManager::playNotifySound);
 
     NotificationEntity *notification = new NotificationEntity(appName, QString(), appIcon,
@@ -179,36 +199,83 @@ uint BubbleManager::Notify(const QString &appName, uint replacesId,
                                                               QString::number(expireTimeout),
                                                               this);
 
-    if (!m_currentNotify.isNull() && replacesId != 0 && (m_currentNotify->id() == replacesId
-                                                         || m_currentNotify->replacesId() == QString::number(replacesId))) {
-        m_currentNotify->deleteLater();
-        m_currentNotify = notification;
+    NotificationEntity *target = replacesId != 0 ? findNotification(replacesId) : nullptr;
+    if (target) {
+        // Keep the id the caller already knows. The public id is what
+        // ActionInvoked/NotificationClosed and later replaces_id calls use.
+        notification->setId(QString::number(target->id()));
 
-        QPointer<NotificationEntity> replacement(notification);
-        QTimer::singleShot(0, this, [this, replacement] {
-            // Skip if it was itself replaced or dismissed in the meantime.
-            if (replacement && m_currentNotify == replacement)
-                m_bubble->setEntity(replacement);
-        });
+        removePersisted(target);
+        if (showInNotifyCenter)
+            m_persistence->addOne(notification);
+
+        if (target == m_currentNotify) {
+            m_currentNotify->deleteLater();
+            m_currentNotify = notification;
+
+            QPointer<NotificationEntity> replacement(notification);
+            QTimer::singleShot(0, this, [this, replacement] {
+                // Skip if it was itself replaced or dismissed in the meantime.
+                if (replacement && m_currentNotify == replacement)
+                    m_bubble->setEntity(replacement);
+            });
+        } else {
+            for (auto &entity : m_entities) {
+                if (entity == target) {
+                    entity = notification;
+                    break;
+                }
+            }
+            target->deleteLater();
+        }
     } else {
+        uint notifyId = m_nextNotifyId++;
+        if (notifyId == 0)
+            notifyId = m_nextNotifyId++;
+        notification->setId(QString::number(notifyId));
+
+        if (showInNotifyCenter)
+            m_persistence->addOne(notification);
         m_entities.enqueue(notification);
     }
-
-    m_persistence->addOne(notification);
 
     QTimer::singleShot(0, this, [this] {
         if (!m_bubble->isVisible())
             consumeEntities();
     });
 
-    // If replaces_id is 0, the return value is a UINT32 that represent the notification.
-    // If replaces_id is not 0, the returned value is the same value as replaces_id.
-    return replacesId == 0 ? notification->id() : replacesId;
+    // If replaces_id identified an existing notification, its id is reused.
+    // If it was stale (e.g. the daemon restarted or the bubble was dismissed),
+    // return the id of the newly created notification so the client can keep
+    // updating it instead of wedging on an id that no longer exists.
+    return notification->id();
 }
 
 QString BubbleManager::GetAllRecords()
 {
     return m_persistence->getAll();
+}
+
+NotificationEntity *BubbleManager::findNotification(uint id) const
+{
+    if (!m_currentNotify.isNull() && m_currentNotify->id() == id)
+        return m_currentNotify;
+
+    for (NotificationEntity *entity : m_entities) {
+        if (entity && entity->id() == id)
+            return entity;
+    }
+    return nullptr;
+}
+
+void BubbleManager::removePersisted(NotificationEntity *entity)
+{
+    if (!entity || entity->storageId().isEmpty())
+        return;
+
+    const QString storageId = entity->storageId();
+    m_persistence->removeOne(storageId);
+    QFile::remove(CachePath + storageId + ".png");
 }
 
 QString BubbleManager::GetRecordById(const QString &id)
@@ -245,7 +312,7 @@ void BubbleManager::onRecordAdded(NotificationEntity *entity)
         {"icon", entity->appIcon()},
         {"summary", entity->summary()},
         {"body", entity->body()},
-        {"id", QString::number(entity->id())},
+        {"id", entity->storageId().isEmpty() ? QString::number(entity->id()) : entity->storageId()},
         {"time", entity->ctime()}
     };
     QJsonDocument doc(notifyJson);

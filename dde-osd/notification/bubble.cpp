@@ -184,7 +184,20 @@ void Bubble::setEntity(NotificationEntity *entity)
     if (entering)
         m_enterAnimation->start();
 
-    m_outTimer->start();
+    // freedesktop expire_timeout semantics:
+    //   0       never expire (closed explicitly by CloseNotification)
+    //   -1      server default
+    //   > 0     milliseconds
+    bool timeoutValid = false;
+    int timeout = m_entity->timeout().toInt(&timeoutValid);
+    if (!timeoutValid)
+        timeout = -1;
+    if (timeout == 0) {
+        m_outTimer->stop();
+    } else {
+        m_outTimer->setInterval(timeout < 0 ? 5000 : timeout);
+        m_outTimer->start();
+    }
 }
 
 
@@ -579,7 +592,10 @@ void Bubble::saveImg(const QImage &image)
     QDir dir;
     dir.mkdir(CachePath);
 
-    image.save(CachePath + QString::number(m_entity->id()) + ".png");
+    const QString id = m_entity->storageId().isEmpty()
+            ? QString::number(m_entity->id())
+            : m_entity->storageId();
+    image.save(CachePath + id + ".png");
 }
 
 inline void copyLineRGB32(QRgb* dst, const char* src, int width)

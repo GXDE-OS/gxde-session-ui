@@ -99,7 +99,7 @@ void Persistence::addOne(NotificationEntity *entity)
         return;
     }
 
-    entity->setId(rowId.toString());
+    entity->setStorageId(rowId.toString());
 #ifdef QT_DEBUG
     qDebug() << "get entity's id done:" << entity->id();
 #endif

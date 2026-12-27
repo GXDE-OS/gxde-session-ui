@@ -124,6 +124,8 @@ private Q_SLOTS:
 
 private:
     void registerAsService();
+    void removePersisted(NotificationEntity *entity);
+    NotificationEntity *findNotification(uint id) const;
 
     bool checkDockExistence();
     bool checkControlCenterExistence();
@@ -160,6 +162,7 @@ private:
 
     QQueue<NotificationEntity*> m_entities;
     QPointer<NotificationEntity> m_currentNotify;
+    uint m_nextNotifyId { 1 };
 
     QRect m_ccGeometry;
     QRect m_dockGeometry;

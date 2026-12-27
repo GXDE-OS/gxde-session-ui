@@ -44,6 +44,8 @@ public:
 
     uint id() const;
     void setId(const QString &id);
+    QString storageId() const;
+    void setStorageId(const QString &id);
 
     QString appIcon() const;
     void setAppIcon(const QString &appIcon);
@@ -71,6 +73,7 @@ public:
 private:
     QString m_appName;
     uint m_id;
+    QString m_storageId;
     QString m_appIcon;
     QString m_summary;
     QString m_body;
