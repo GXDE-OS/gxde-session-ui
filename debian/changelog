@@ -1,3 +1,16 @@
+gxde-session-ui (5.2.0-1) UNRELEASED; urgency=medium
+
+  * 修复通知替换行为：通知 ID 与通知中心存储 ID 分离，替换通知复用原 ID，
+    ActionInvoked/NotificationClosed 不再失配
+  * 替换通知及带 cancel 动作的进度通知不再播放提示音；进度通知
+    expireTimeout=0 并抑制提示音，避免通知中心/锁屏计数累积
+  * 支持 x-deepin-ShowInNotifyCenter=false 时不写入通知中心，清理被替换通知的
+    旧记录和图标缓存
+  * 实现 freedesktop expire_timeout 语义（0 不自动关闭，-1 默认），
+    CloseNotification 可精确关闭当前或排队通知
+
+ -- shenmo <shenmo@spark-app.store>  Sun, 27 Dec 2026 13:07:17 +0800
+
 gxde-session-ui (5.1.12-1) UNRELEASED; urgency=medium
 
   * 修复通过 gxde-dock 网络插件连接 WiFi 时弹出的密码输入框不在屏幕中心的
