@@ -97,7 +97,7 @@ private:
     // Positions the bubble through the layer-shell protocol. Returns false when
     // not running under Wayland, so the caller can fall back to move().
     bool updateLayerShellPosition(const QPoint &pos);
-    void updateWaylandBlurRegion();
+    void updateBlurRegion();
     void updateX11WindowMask();
     QRect panelRect() const;
     int waylandEnterOffset() const;

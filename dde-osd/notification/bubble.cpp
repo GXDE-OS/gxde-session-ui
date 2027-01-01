@@ -136,6 +136,10 @@ Bubble::Bubble(NotificationEntity *entity)
         m_opacityEffect = new QGraphicsOpacityEffect(this);
         m_opacityEffect->setOpacity(1.0);
         setGraphicsEffect(m_opacityEffect);
+    } else if (DWindowManagerHelper::instance()->hasComposite()) {
+        // An ARGB window is required for the compositor to blend the blurred
+        // backdrop through the translucent mask painted in paintEvent().
+        setAttribute(Qt::WA_TranslucentBackground);
     }
 
     initUI();
@@ -297,13 +301,28 @@ void Bubble::setBasePosition(int x, int y, QRect rect)
 
 void Bubble::updateX11WindowMask()
 {
-    if (DWindowManagerHelper::instance()->hasComposite()) {
+    const bool composite = DWindowManagerHelper::instance()->hasComposite();
+
+    if (composite) {
+        if (!testAttribute(Qt::WA_TranslucentBackground)) {
+            // Changing the translucency attribute requires recreating the
+            // native window, which only matters when compositing is toggled
+            // on while the bubble is already visible.
+            setAttribute(Qt::WA_TranslucentBackground);
+            if (isVisible()) {
+                hide();
+                show();
+            }
+        }
         QPainterPath path;
         path.addRoundedRect(QRectF(rect()), 5, 5);
         setMask(QRegion(path.toFillPolygon().toPolygon()));
     } else {
         clearMask();
     }
+
+    updateBlurRegion();
+    update();
 }
 
 void Bubble::mousePressEvent(QMouseEvent *)
@@ -357,7 +376,18 @@ void Bubble::paintEvent(QPaintEvent *event)
         }
     } else {
         QPainter painter(this);
-        painter.fillRect(rect(), QColor("#FCFCFC"));
+        painter.setRenderHint(QPainter::Antialiasing);
+        painter.setPen(Qt::NoPen);
+
+        if (DWindowManagerHelper::instance()->hasComposite()) {
+            // Same translucent light mask as the Wayland DBlurEffectWidget
+            // (DBlurEffectWidget::LightColor) so the blurred desktop behind
+            // the window shows through.
+            painter.setBrush(QColor(252, 252, 252, 102));
+            painter.drawRoundedRect(QRectF(panelRect()), 5, 5);
+        } else {
+            painter.fillRect(rect(), QColor("#FCFCFC"));
+        }
     }
 }
 
@@ -366,7 +396,7 @@ void Bubble::resizeEvent(QResizeEvent *event)
     QWidget::resizeEvent(event);
     if (m_waylandBlur) {
         m_waylandBlur->setGeometry(panelRect());
-        updateWaylandBlurRegion();
+        updateBlurRegion();
     } else {
         updateX11WindowMask();
     }
@@ -377,22 +407,33 @@ void Bubble::showEvent(QShowEvent *event)
     QWidget::showEvent(event);
 
     m_quitTimer->start();
-    updateWaylandBlurRegion();
+    updateBlurRegion();
 }
 
-void Bubble::updateWaylandBlurRegion()
+void Bubble::updateBlurRegion()
 {
-    if (!SessionType::isWayland() || !isVisible() || !windowHandle())
+    if (!isVisible())
+        return;
+    if (!windowHandle())
+        createWinId();
+    if (!windowHandle())
         return;
 
-    // DTK enables blur for the complete rectangular surface. Restrict it to
-    // the notification's rounded body so the corner/shadow area stays clear.
-    QPainterPath path;
+    const bool wayland = SessionType::isWayland();
+    if (!wayland && !DWindowManagerHelper::instance()->hasComposite()) {
+        KWindowEffects::enableBlurBehind(windowHandle(), false);
+        return;
+    }
+
+    // Restrict blur to the notification's rounded body so the corner/shadow
+    // area stays clear.
     const QRect body = panelRect();
     if (!body.isValid())
         return;
 
-    path.addRoundedRect(QRectF(body), 8, 8);
+    const int radius = wayland ? 8 : 5;
+    QPainterPath path;
+    path.addRoundedRect(QRectF(body), radius, radius);
     const QRegion bubbleRegion(path.toFillPolygon().toPolygon());
     KWindowEffects::enableBlurBehind(windowHandle(), true, bubbleRegion);
 }
