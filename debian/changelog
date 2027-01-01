@@ -1,5 +1,6 @@
-gxde-session-ui (5.2.0-1) UNRELEASED; urgency=medium
+gxde-session-ui (5.2.1) UNRELEASED; urgency=medium
 
+  [ shenmo ]
   * 修复通知替换行为：通知 ID 与通知中心存储 ID 分离，替换通知复用原 ID，
     ActionInvoked/NotificationClosed 不再失配
   * 替换通知及带 cancel 动作的进度通知不再播放提示音；进度通知
@@ -9,7 +10,11 @@ gxde-session-ui (5.2.0-1) UNRELEASED; urgency=medium
   * 实现 freedesktop expire_timeout 语义（0 不自动关闭，-1 默认），
     CloseNotification 可精确关闭当前或排队通知
 
- -- shenmo <shenmo@spark-app.store>  Sun, 27 Dec 2026 13:07:17 +0800
+  [ zeqi ]
+  * fix: 修复x11下气泡通知没有blur的问题
+  * chore: 修改x11下气泡通知的圆角大小和wayland下大小统一
+
+ -- gfdgd_xi <3025613752@qq.com>  Fri, 01 Jan 2027 11:37:11 +0800
 
 gxde-session-ui (5.1.12-1) UNRELEASED; urgency=medium
 
