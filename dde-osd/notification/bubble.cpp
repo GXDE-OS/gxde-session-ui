@@ -129,8 +129,8 @@ Bubble::Bubble(NotificationEntity *entity)
         m_waylandBlur->setAttribute(Qt::WA_TransparentForMouseEvents);
         m_waylandBlur->setBlendMode(DBlurEffectWidget::BehindWindowBlend);
         m_waylandBlur->setMaskColor(DBlurEffectWidget::LightColor);
-        m_waylandBlur->setBlurRectXRadius(8);
-        m_waylandBlur->setBlurRectYRadius(8);
+        m_waylandBlur->setBlurRectXRadius(BubbleRadius);
+        m_waylandBlur->setBlurRectYRadius(BubbleRadius);
         m_waylandBlur->lower();
 
         m_opacityEffect = new QGraphicsOpacityEffect(this);
@@ -315,7 +315,7 @@ void Bubble::updateX11WindowMask()
             }
         }
         QPainterPath path;
-        path.addRoundedRect(QRectF(rect()), 5, 5);
+        path.addRoundedRect(QRectF(rect()), BubbleRadius, BubbleRadius);
         setMask(QRegion(path.toFillPolygon().toPolygon()));
     } else {
         clearMask();
@@ -372,7 +372,7 @@ void Bubble::paintEvent(QPaintEvent *event)
             painter.setBrush(QColor(0, 0, 0, qRound(2 + 5 * strength)));
             painter.drawRoundedRect(body.adjusted(-spread, -spread + 2,
                                                   spread, spread + 2),
-                                    8 + spread, 8 + spread);
+                                     BubbleRadius + spread, BubbleRadius + spread);
         }
     } else {
         QPainter painter(this);
@@ -384,7 +384,7 @@ void Bubble::paintEvent(QPaintEvent *event)
             // (DBlurEffectWidget::LightColor) so the blurred desktop behind
             // the window shows through.
             painter.setBrush(QColor(252, 252, 252, 102));
-            painter.drawRoundedRect(QRectF(panelRect()), 5, 5);
+            painter.drawRoundedRect(QRectF(panelRect()), BubbleRadius, BubbleRadius);
         } else {
             painter.fillRect(rect(), QColor("#FCFCFC"));
         }
@@ -431,9 +431,8 @@ void Bubble::updateBlurRegion()
     if (!body.isValid())
         return;
 
-    const int radius = wayland ? 8 : 5;
     QPainterPath path;
-    path.addRoundedRect(QRectF(body), radius, radius);
+    path.addRoundedRect(QRectF(body), BubbleRadius, BubbleRadius);
     const QRegion bubbleRegion(path.toFillPolygon().toPolygon());
     KWindowEffects::enableBlurBehind(windowHandle(), true, bubbleRegion);
 }

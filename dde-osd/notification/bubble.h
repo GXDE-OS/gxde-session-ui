@@ -44,6 +44,7 @@ class QGraphicsOpacityEffect;
 static const int Padding = 20;
 static const int BubbleWidth = 300;
 static const int BubbleHeight = 70;
+static const int BubbleRadius = 8;
 
 static const QStringList Directory = QStandardPaths::standardLocations(QStandardPaths::HomeLocation);
 static const QString CachePath = Directory.first() + "/.cache/deepin/deepin-notifications/";
